@@ -1,0 +1,163 @@
+// IIFE
+(() => {
+
+	//Choose an array method to implement for each of the incomplete functions.
+	//FOR/WHILE LOOPS OF ANY KIND ARE FORBIDDEN! You must use the available array functions to accomplish your goal.
+
+	//Remember, you can chain together array function calls to attain your goals.
+	// Ex: array.filter().map()
+
+    /* Reflection: 
+    1.
+    Question 3: Once the JSON data has been retrieved via `fetch`, 
+       create a function that uses the `.filter()` method to isolate 
+       entries containing the keyword "2000." Then, use the `.length` 
+       property to determine the number of such entries—since the result is an array, 
+       its length corresponds to the total count.
+
+    2.
+    Question 9: This task required translating human logic into JavaScript. 
+       When using the `.reduce()` method to return an object, 
+       I initially included only the accumulator (`tally`) 
+       but failed to account for the current element (the current "episode"). 
+       Stuck and unsure how to proceed, I asked an AI to identify my error, 
+       then looked up similar code examples online and modeled my solution after them.
+
+    3.
+    Question 1: To find the total number of episodes that mention "Gunther" 
+       in their synopses, one could use loops; however, 
+       array methods (such as `.filter()`) are more concise and direct, 
+       making them the superior choice.
+    */
+
+	//Get data for the TV Show "Friends"
+	fetch('http://api.tvmaze.com/shows/431?embed[]=episodes&embed[]=cast')
+    .then((response) => response.json())
+    .then((json) => {
+        console.log(json)
+
+        //DO NOT MODIFY THE CODE IN HERE...check the console for your functions' output
+
+        //1 - Create a function called getGuntherCount() which returns the total number of episodes 
+        // where the character Gunther is mentioned in the episode summary.
+        const getGuntherCount = (json) => {
+            return json._embedded.episodes //Data Array
+                .filter(episodes => episodes.summary && episodes.summary.includes("Gunther"))
+                .length;
+        };
+        
+        console.log('--------------------------------');
+        console.log(`Gunther Count: ${getGuntherCount(json)}`);
+
+        //2 - Create a function called getTotalRuntimeMinutes() that totals all runtime minutes for all episodes
+        const getTotalRuntimeMinutes = (json) => {
+            return json._embedded.episodes.reduce((total, episode) => {
+                total += episode.runtime
+                return total
+                }, 0); //Initial value
+        };
+        console.log('--------------------------------');
+        console.log(`Total Runtime Minutes: ${getTotalRuntimeMinutes(json)}`);
+
+        //3 - Create a function called getDateRangeEpisodeCount() that returns the number of episodes that aired in the year 2000
+        const getDateRangeEpisodeCount = (json) => {
+             return json._embedded.episodes
+                .filter(episode => episode.airdate && episode.airdate.includes("2000"))
+                .length;
+        };
+        console.log('--------------------------------');
+        console.log(`Total episodes airing in year 2000: ${getDateRangeEpisodeCount(json, "2000")}`);
+
+        //4 - Create a function called getFemaleCastMembers() that returns an array of the names of the female cast members.
+        const getFemaleCastMembers = (json) => {
+             return json._embedded.cast
+                .filter(castMember => castMember.person.gender === "Female")
+                .map(castMember => castMember.person.name);
+        };
+        console.log('--------------------------------');
+        console.log(`Female Cast Members:`);
+        console.log(getFemaleCastMembers(json));
+
+        //5 - Create a function called getEpisodeTitles() which returns a list of episode
+        //    where the argument string is found in the episode summary.
+        const getEpisodeTitles = (json, searchString) => {
+             return json._embedded.episodes
+                .filter(episode => episode.summary && episode.summary.includes(searchString))
+                .map(episode => episode.name);
+        };
+        console.log('--------------------------------');
+        console.log(`Episodes that mention Ursula:`);
+        console.log(getEpisodeTitles(json, 'Ursula'));
+
+        //6 - Create a function called getCastMembersOver55() which returns a list of cast members
+        //    who are currently older than 55 years of age.
+        const getCastMembersOver55 = (json) => {
+             return json._embedded.cast
+                .filter(castMember => castMember.person.birthday && castMember.person.birthday < "1971")
+                .map(castMember => castMember.person.name);
+        };
+        console.log('--------------------------------');
+        console.log(`Cast Members over 55:`);
+        console.log(getCastMembersOver55(json));
+
+        //7 - Create a function called getTotalRuntimeMinutesExcludingSeasonSix that gets the total 
+        //    runtime minutes for all episodes excluding episodes in season 6
+        const getTotalRuntimeMinutesExcludingSeasonSix = (json) => {
+            return json._embedded.episodes
+                .filter(episode => episode.season !== 6)
+                .reduce((total, episode) => {
+                    return total + episode.runtime;
+                }, 0);
+            };
+        console.log('--------------------------------');
+        console.log(`Total runtime in minutes excluding Season 6: ${getTotalRuntimeMinutesExcludingSeasonSix(json)}`);
+    
+        //8 - Create a function called getFirstFourSeasons that gets the episodes for the first four seasons 
+        //    but only return an array of JSON objects containing the season number and episode name
+        const getFirstFourSeasons = (json) => {
+            return json._embedded.episodes
+                .filter(episode => episode.season >= 1 && episode.season <= 4)
+                .map(episode => ({
+                    season: episode.season,
+                    name: episode.name
+            }));
+        };
+        console.log('--------------------------------');
+        console.log(`Episode JSON for first four seasons:`)
+        console.log(getFirstFourSeasons(json));
+
+        //9 - Create a function called getEpisodeTallyBySeason that returns an object containing the season name and the total episodes as key:value pairs for each season
+        const getEpisodeTallyBySeason = (json) => {
+            return json._embedded.episodes.reduce((tally, episode) => {
+                const season = episode.season;
+                tally[season] = (tally[season] || 0) + 1;
+                return tally;
+            }, {});
+        };
+        console.log('--------------------------------');
+        console.log(`Tally of episodes by season:`);
+        console.log(getEpisodeTallyBySeason(json));
+
+        //10 - Create a funtion called capitalizeTheFriends that transforms the episode JSON data by capitalizing the words Joey, Chandler, Monica, Rachel, Phoebe, and Ross in both 
+        //the name and summary of the episodes.
+        const capitalizeTheFriends = (json) => {
+                return json._embedded.episodes.map(episode => {
+                return {
+                    ...episode,
+                    name: episode.name.replace(/joey|chandler|monica|rachel|phoebe|ross/gi, match => match.toUpperCase()),
+                    summary: episode.summary.replace(/joey|chandler|monica|rachel|phoebe|ross/gi, match => match.toUpperCase())
+                };
+        });
+    };
+        console.log('--------------------------------');
+        console.log('Capitalized Friends');
+        console.log(capitalizeTheFriends(json));
+
+    });
+
+	// COMPLETE THE FOLLOWING FUNCTIONS BY IMPLEMENTING MAP, REDUCE, OR FILTER 
+	// (or a combination) ON THE PROVIDED JSON DATA
+
+	// Define the required ten functions below this line...
+
+})();
